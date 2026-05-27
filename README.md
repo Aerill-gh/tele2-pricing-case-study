@@ -1,6 +1,6 @@
 # Senior Data Scientist — Take-Home Case Study
 
-You'll work with a synthetic mobile-subscription dataset and produce a recommendation for a price change.
+You'll work with a mobile-subscription dataset and produce a recommendation for a price change.
 
 **Deliverable:** Treat the repo as something you'd hand to a teammate — we'll read it as if it were going into our codebase, and prepare a short deck (or equivalent) you'd be comfortable putting in front of our Director of Commercial. Format details are up to you.
 
