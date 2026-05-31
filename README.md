@@ -1,53 +1,102 @@
-# Senior Data Scientist — Take-Home Case Study
+# Pricing Case Study
 
-You'll work with a mobile-subscription dataset and produce a recommendation for a price change.
+This repository contains a pricing analytics case study for a Swedish mobile operator. Product leadership is considering a 29 SEK/month increase on the Standard 20GB postpaid plan, currently priced at 249 SEK, with about 1.8M subscribers.
 
-**Deliverable:** Treat the repo as something you'd hand to a teammate — we'll read it as if it were going into our codebase, and prepare a short deck (or equivalent) you'd be comfortable putting in front of our Director of Commercial. Format details are up to you.
+## Recommendation
 
-Keep it compact. We have a one-hour session to walk through it together, so trim anything that doesn't earn its place.
+Do not broad-roll out the price increase in Q2. Run a controlled pricing test first.
 
-> **On AI tools:** Feel free to use coding agents or any other AI tooling. We don't think it makes sense to ask you to work with one hand tied behind your back. That said, in the defense we'll go through your notebook in detail, and you should be ready to explain and defend every choice in it, no matter how it got there.
+The historical model suggests the increase is revenue-positive, but the price-response estimate is based on observational price variation, not randomized evidence. The model should be treated as decision support for a test, not as causal proof.
 
----
+Headline modeled results:
 
-## Context
+- Standard 90-day churn: about `6.9%` to `8.2%`.
+- Churn uplift: about `+1.35 percentage points`.
+- Incremental churn at 1.8M subscribers: about `24k` customers over the 90-day window.
+- Primary modeled 90-day net revenue impact: about `141M SEK`.
+- Annualized planning scenario: about `518M SEK`, explicitly extrapolated from a 90-day churn model.
 
-You've just joined the Pricing Analytics team at a Swedish mobile operator. Product leadership is considering a **29 SEK/month price increase on the "Standard 20GB" postpaid plan** (today 249 SEK, ~1.8M subscribers). The stakeholder's question to you:
+## How To Reproduce
 
-> *"What happens to churn and revenue if we raise the price by 29 SEK? Who's most at risk? Should we do it?"*
+```bash
+uv sync
+.venv/bin/python -m src.run_analysis
+.venv/bin/python -m src.create_notebook
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/01_pricing_case_study.ipynb
+```
 
-You have `data/telecom_pricing.csv`: a snapshot of 20,000 customers with their plan, price, usage, tenure, contract, and whether they churned in the 90 days after the snapshot date.
+The notebook execution requires a local Jupyter kernel.
 
-The snapshot was taken at the end of December 2024; the 90-day churn window covers Jan–Mar 2025. You're advising the Director of Commercial in Q2 2025.
+## Main Artifacts
+
+- `notebooks/01_pricing_case_study.ipynb`: primary review artifact. It visibly loads the data, performs basic inspection and EDA, defines features, fits models, evaluates them, simulates the price increase, and states the recommendation.
+- `reports/stakeholder_summary.md`: concise commercial recommendation.
+- `reports/experiment_design.md`: randomized validation plan.
+- `outputs/tables/`: validation, EDA, model, simulation, segment, and experiment-support tables.
+- `outputs/figures/`: exported decision-supporting visuals.
+- `src/run_analysis.py`: reproducible output-generation pipeline supporting the report artifacts.
+- `src/create_notebook.py`: notebook generator. The generated notebook should not hide the case-study workflow behind a single analysis runner.
+- `ai_tasks/`: planning, critique, and review artifacts.
+
+## Model Hierarchy
+
+The analysis uses several models for different purposes:
+
+- **Standard-only price-response logistic regression**: main decision model for the `+29 SEK` scenario. It uses one centered Standard price term in 10 SEK units and pre-specified interactions with contract, promo, new-customer, low-usage, and high-usage indicators.
+- **Broad regularized logistic regression**: churn-risk benchmark across all plans.
+- **LightGBM**: modern nonlinear tabular benchmark for predictive churn risk. It is not used as the causal or price-decision model.
+- **Scikit-learn histogram gradient boosting**: additional flexible benchmark.
+- **Base-rate model**: simple baseline.
+
+The Standard-only logistic model remains the price-decision model because the business question requires an auditable marginal price response, not just the strongest classifier.
 
 ## Data
 
-One row per customer.
+Input data:
 
-| Column | Description |
-|---|---|
-| `customer_id` | Unique ID |
-| `age`, `region` | Demographics |
-| `tenure_months` | Months as a customer at snapshot date |
-| `plan_type` | `Basic` (10GB), `Standard` (20GB), `Premium` (unlimited) |
-| `monthly_price_sek` | Actual monthly price paid in SEK. Varies within plan due to legacy pricing and past promos. |
-| `avg_monthly_gb` | Average data usage in the 3 months before snapshot |
-| `contract_type` | `monthly`, `12mo`, `24mo` |
-| `autopay` | 1 if on direct debit |
-| `got_promo_2024` | 1 if the customer received a retention discount in 2024 |
-| `churned_90d` | **Target.** 1 if the customer churned within 90 days after the snapshot |
+- `data/telecom_pricing.csv`
 
-## What we want from you
+One row per customer. The target is `churned_90d`, indicating churn in the 90 days after the December 2024 snapshot.
 
-Three things, organized however you prefer:
+Columns:
 
-1. **How does churn respond to price?** Build a model (or models) to quantify it. Pick the techniques you think fit. We care about your reasoning, not a leaderboard score.
-2. **What would you tell the stakeholder?** Turn the analysis into a recommendation. Should we raise the price? For whom? What's the expected revenue impact, and how uncertain are you about it? The stakeholder is numerate, but not a statistician.
-3. **How would you validate it?** Leadership isn't going to act on historical data alone. Sketch an experiment: what you'd test, on whom, for how long, and how you'd decide whether it worked.
+- `customer_id`
+- `age`
+- `tenure_months`
+- `region`
+- `plan_type`
+- `monthly_price_sek`
+- `avg_monthly_gb`
+- `contract_type`
+- `autopay`
+- `got_promo_2024`
+- `churned_90d`
 
-## Logistics
+## Key Assumptions
 
-- Python. Any libraries you like.
-- Fork this repository, commit your work there, and send us the link to your fork.
+- The data is observational. The model estimates adjusted associations, not causal elasticity.
+- The primary modeled business result is the 90-day net revenue impact.
+- Annualized impact is scenario planning, not a measured annual result.
+- Revenue is shown before VAT, gross margin, competitor response, customer-care capacity limits, and any unavailable legal or contract constraints.
+- Customers who churn within the 90-day window are assumed to churn halfway through that window for revenue timing.
+- Bootstrap intervals are fixed-model customer-mix intervals, not full uncertainty intervals.
 
-Good luck.
+## Validation Proposal
+
+Run a randomized customer-level test among eligible Standard 20GB customers:
+
+- 50/50 treatment/control.
+- About 9.0k customers per arm to detect a move from 7.0% to 8.1% churn with about 80% power.
+- Stratify by churn-risk band, tenure, contract type, current price band, promo status, and region.
+- Observe at least one full 90-day churn window.
+- Use intent-to-treat analysis.
+
+Decision gates are defined in `reports/experiment_design.md`.
+
+## Original Case Questions
+
+The submission addresses:
+
+1. How does churn respond to price?
+2. What should we tell the stakeholder, including whether to raise price, for whom, expected revenue impact, and uncertainty?
+3. How should leadership validate the decision before acting?

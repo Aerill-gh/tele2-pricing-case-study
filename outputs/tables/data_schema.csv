@@ -1,0 +1,12 @@
+column,dtype,missing,n_unique
+customer_id,int64,0,20000
+age,int64,0,62
+tenure_months,int64,0,119
+region,str,0,4
+plan_type,str,0,3
+monthly_price_sek,int64,0,417
+avg_monthly_gb,float64,0,396
+contract_type,str,0,3
+autopay,int64,0,2
+got_promo_2024,int64,0,2
+churned_90d,int64,0,2

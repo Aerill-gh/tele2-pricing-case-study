@@ -1,0 +1,19 @@
+{
+  "data_path": "data/telecom_pricing.csv",
+  "target": "churned_90d",
+  "standard_subscribers": 1800000,
+  "standard_nominal_price": 249,
+  "price_increase": 29,
+  "models": [
+    "base_rate",
+    "hist_gradient_boosting",
+    "lightgbm",
+    "logistic_interpretable"
+  ],
+  "cv_models": [
+    "hist_gradient_boosting",
+    "lightgbm",
+    "logistic_interpretable"
+  ],
+  "random_state": 42
+}

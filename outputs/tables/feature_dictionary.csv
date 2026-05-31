@@ -1,0 +1,25 @@
+feature,type,reason
+age,numeric,model input
+tenure_months,numeric,model input
+monthly_price_sek,numeric,model input
+avg_monthly_gb,numeric,model input
+price_vs_plan_median,numeric,model input
+price_vs_standard_nominal,numeric,model input
+usage_to_allowance,numeric,model input
+price_x_standard,numeric,model input
+price_x_monthly_contract,numeric,model input
+price_x_promo,numeric,model input
+price_x_new_customer,numeric,model input
+price_x_standard_high_usage,numeric,model input
+region,categorical,model input
+plan_type,categorical,model input
+contract_type,categorical,model input
+tenure_band,categorical,model input
+usage_band,categorical,model input
+autopay,binary,model input
+got_promo_2024,binary,model input
+is_standard,binary,model input
+is_monthly_contract,binary,model input
+new_customer_flag,binary,model input
+standard_high_usage_flag,binary,model input
+standard_low_usage_flag,binary,model input

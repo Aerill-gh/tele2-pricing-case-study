@@ -1,0 +1,11 @@
+check,value,passed
+row_count,20000,True
+expected_columns_present,all present,True
+no_unexpected_columns,none,True
+customer_id_unique,20000,True
+no_duplicate_rows,0,True
+target_binary,"0, 1",True
+age_range_plausible,18 to 80,True
+tenure_non_negative,1 to 120,True
+price_positive,49 to 473,True
+usage_non_negative,0.1 to 49.2,True
