@@ -36,7 +36,6 @@ The notebook execution requires a local Jupyter kernel.
 - `outputs/figures/`: exported decision-supporting visuals.
 - `src/run_analysis.py`: reproducible output-generation pipeline supporting the report artifacts.
 - `src/create_notebook.py`: notebook generator. The generated notebook should not hide the case-study workflow behind a single analysis runner.
-- `ai_tasks/`: planning, critique, and review artifacts.
 
 ## Model Hierarchy
 
